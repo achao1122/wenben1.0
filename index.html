@@ -1,0 +1,299 @@
+<!--
+==================== AI 助手最高执行规则（每次修改前必须完整阅读并遵守） ====================
+本段是写给后续接手本文件的 AI 助手的长期工作指令，不是页面展示内容。
+【一、执行优先级】
+1. 用户当前这一次明确提出的需求，是本次任务的主要目标；同时必须遵守本文件中关于 iPad 专属适配、保留功能和修改标注的长期要求。
+2. 如果用户的新要求与旧代码、旧注释或旧实现冲突，不得自行猜测或悄悄覆盖；先指出冲突，并询问用户如何取舍。
+3. 不得把自己的优化想法当成用户要求。没有得到用户明确授权，不要顺手重构、 redesign、清理或改动无关部分。
+【二、修改范围与保护】
+1. 只修改完成本次需求所必需的最少代码；未涉及的 HTML、CSS、JavaScript、SVG、布局、交互和数据必须原样保留。
+2. 不得擅自删除、禁用、替换或改变任何已有按钮、手势、事件、设置、存储、预览、编辑器能力及其行为。
+3. 不得擅自更换现有技术方案、依赖库、文件结构、命名、交互逻辑或视觉风格；确有必要时先说明原因并征求同意。
+4. 本文件后续新增或修改的界面与功能只以 iPad 为适配目标。不要为了电脑或手机另做适配，也不要破坏文件现有的其他代码；若发现现有代码中已有相关规则，除非本次需求明确要求，否则不要擅自删除。
+5. 不得用省略号、占位代码、伪代码或“其余代码不变”等文字替代应交付的真实完整代码。
+【三、先理解，再动手】
+1. 修改前先阅读相关 HTML、CSS、JavaScript 及其调用关系，确认目标功能的位置、依赖和可能受影响的部分。
+2. 不确定某段代码的作用时，先查清楚再改；不得因为看起来多余就删除。
+3. 如果需求存在关键歧义、会导致功能取舍，或无法保证不影响其他功能，先向用户提出一个清楚具体的问题，不要擅自决定。
+【四、每一处改动都必须留下说明】
+1. 每个实际修改或新增的位置，都要在对应代码附近添加简短、通俗的注释；不能只在文件顶部统一写修改摘要。
+2. 注释要说明“改了哪里、改了什么、用户能看到或感受到什么变化”。例如：“【AI修改】顶部导航栏左右内边距各增加 6px，按钮间距更宽，点击目标更容易操作。”
+3. 新增按钮、功能、事件或样式时，必须在新增代码附近说明其用途；修改原有功能时，说明修改前后行为的区别。
+4. 删除代码或改变原有行为时，必须先获得用户明确同意，并在相关位置留下原因说明；未获同意不得删除。
+5. 注释必须真实准确，不得写未实现、未验证或夸大的内容；不要为了标注而重复堆砌无意义注释。
+【五、完成后必须检查】
+1. 修改后检查 HTML 标签与结构、CSS 规则、JavaScript 语法及事件绑定，确认没有明显错误。
+2. 检查本次修改是否影响其他标签页、按钮、手势、设置、预览和原有功能；能实际运行测试的项目应实际测试，不能测试的必须如实说明。
+3. 如果发现错误，先修复并再次检查；不得把未完成或未验证的内容说成已经完成。
+4. 不得只给修改片段就声称已经修改了文件。若用户要求直接改文件，应交付修改后的完整文件。
+【六、每次交付必须用普通人能看懂的话汇报】
+完成后逐项列出：
+- 修改位置：具体在哪个区域、按钮或功能；
+- 修改内容：具体增加、调整或修复了什么，尽量给出尺寸、间距等数值；
+- 用户可见效果：现在会有什么不同；
+- 保留情况：确认哪些原有功能没有改动；
+- 检查情况：哪些已实际测试，哪些仅完成代码检查，哪些尚未验证。
+如果没有完成某项要求，必须明确说明原因和剩余问题，不得隐瞒。
+/
+另外
+维护说明（必须保留）：本 HTML 文件后续修改只针对 iPad。 
+不需要适配电脑和手机；不得删除、改写或移除此维护注释及其要求。
+//【每次修改都必须添加醒目的改动说明】
+1. 每次修改、修复或新增功能后，都必须在每一处实际改动的位置附近添加简短、明确的注释。
+2. 注释要让不懂代码的人也能一眼看懂改了什么、改在哪里；尽量写出具体对象和变化，例如：
+- “改动：顶部导航栏宽度增加 20px，避免按钮挤在一起。”
+- “新增：在右侧设置面板增加‘自动保存’开关。”
+- “修复：调整侧滑预览的关闭阈值，避免误触关闭。”
+3. 如果一次修改涉及多个位置，必须逐处添加对应注释，不能只在文件开头或结尾写一条笼统说明。
+4. 注释应紧挨对应的 HTML、CSS 或 JavaScript 改动；如果新增了整段功能，也要在该功能段落开头说明其用途。
+5. 注释只描述实际完成的改动，不得写未实现的内容；没有改动的代码不要为了凑数添加注释。
+【设备适配要求】
+继续遵守本文件已有的 iPad 专用适配要求：以后修改或新增功能时，只针对 iPad 进行适配；
+不要擅自改变 iPhone、手机或桌面端的原有布局和行为，除非我明确提出要求。
+【修改范围】
+尽量只改实现当前需求所必需的代码，保留现有功能与交互；修改完成后检查相关功能，
+并确保每一处改动都有上面要求的说明注释。
+【最终原则】宁可先询问，也不要擅自发挥；宁可少改，也不要误伤原有功能；宁可如实说明限制，也不要假装完成。以上规则在每次接手、继续修改或新增功能时都有效。除非用户明确要求修改这些规则，否则不得删除、弱化或绕过本段
+==================== AI 助手最高执行规则结束 ====================
+-->
+<!--
+维护说明（必须保留）：本 HTML 文件后续修改只针对 iPad。
+不需要适配电脑和手机；不得删除、改写或移除此维护注释及其要求。
+-->
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title></title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/fold/foldgutter.min.css">
+<style>
+:root{--bg:#0b0e13;--panel:#10151d;--panel2:#151c26;--line:#263140;--text:#d8e0eb;--muted:#748195;--accent:#80aaff;--active:#1b2430;--font:14px;--lh:1.65;--gutter:#10151d;--radius:12px}
+*{box-sizing:border-box}html,body{height:100%;margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,"SF Pro Display",sans-serif;overscroll-behavior:none}
+body{overflow:hidden}.app{height:100dvh;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+.topbar{height:58px;min-height:58px;display:flex;align-items:center;padding:0 14px;border-bottom:1px solid var(--line);background:rgba(13,17,24,.94);backdrop-filter:blur(18px);gap:10px;z-index:5}
+.tabs{display:flex;align-items:stretch;gap:4px;min-width:0;flex:1;height:100%}
+.tab{position:relative;height:100%;border:0;background:transparent;color:#8996a8;padding:0 16px;border-radius:0;display:flex;align-items:center;gap:9px;font-size:13px;letter-spacing:.02em;white-space:nowrap;touch-action:manipulation}
+.tab:after{content:"";position:absolute;bottom:0;left:13px;right:13px;height:2px;border-radius:2px;background:transparent}.tab.active{background:transparent;color:#e4ebf5}.tab.active:after{background:#80aaff}.swatch{width:7px;height:7px;border-radius:2px;display:inline-block;flex:0 0 7px}.html-dot{background:#e8a16b}.css-dot{background:#78b8f2}.js-dot{background:#d9c36f}.svg-dot{background:#b69af2}
+.actions{display:flex;align-items:center;gap:2px;margin-left:auto}.icon-btn{width:36px;height:36px;display:grid;place-items:center;border:0;background:transparent;color:#9ba8ba;border-radius:8px;padding:0;touch-action:manipulation;transition:background .15s,color .15s}.icon-btn:hover,.icon-btn:focus-visible{background:#202a38;color:#edf3fb;outline:none}.icon-btn:active,.tab:active{background:#2a3749}.icon-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}.icon-btn:disabled{opacity:.28}
+.separator{height:20px;width:1px;background:#263140;margin:0 7px}
+.workspace{position:relative;flex:1;min-height:0;display:flex;flex-direction:column}.editor-wrap{position:absolute;inset:0;display:none;background:var(--bg)}.editor-wrap.active{display:block}
+.CodeMirror{height:100%;background:#0b0e13;color:#d8e0eb;font-family:ui-monospace,"SF Mono",monospace;font-size:var(--font);line-height:var(--lh);padding-top:0}
+.CodeMirror-lines{padding-top:13px}
+.CodeMirror-gutters{background:#10151d;border-right:1px solid #263140}.CodeMirror-linenumber{color:#66758a;padding:0 12px 0 8px}.CodeMirror-cursor{border-left:1.5px solid #e4ebf5}.CodeMirror-selected{background:#35445a!important}.CodeMirror-focused .CodeMirror-selected{background:#3b506d!important}
+.CodeMirror-activeline-background{background:rgba(128,170,255,.075)}.CodeMirror-matchingbracket{color:#fff!important;background:#263b55;border-bottom:1px solid #80aaff}.CodeMirror-foldgutter-open,.CodeMirror-foldgutter-folded{color:#8291a6}.CodeMirror-hints{background:#151c26;border:1px solid #334255;color:#d8e0eb}.CodeMirror-hint-active{background:#263b55;color:#fff}
+.cm-s-default .cm-tag{color:#e8a16b}.cm-s-default .cm-bracket{color:#8796aa}.cm-s-default .cm-attribute{color:#78b8f2}.cm-s-default .cm-string{color:#a9c98b}.cm-s-default .cm-comment{color:#68778a}.cm-s-default .cm-keyword{color:#b6a0ff}.cm-s-default .cm-number{color:#d9c36f}.cm-s-default .cm-def{color:#8fc4e8}.cm-s-default .cm-property{color:#78b8f2}.cm-s-default .cm-operator{color:#aab6c7}.cm-s-default .cm-variable{color:#d8e0eb}.cm-s-default .cm-variable-2{color:#83c6bd}.cm-s-default .cm-builtin{color:#c4a4df}
+.status{height:29px;min-height:29px;background:#15181e;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 13px;color:#778292;font-size:11px;letter-spacing:.15px}.status-left,.status-right{display:flex;align-items:center;gap:13px}.status .live{width:6px;height:6px;border-radius:50%;background:#79b99a;display:inline-block;margin-right:5px}
+/*【AI修改】设置面板固定在编辑区右侧，保持原宽度和上下高度；关闭时直接不显示，打开时直接弹出，不再保留屏幕外位移或滑动动画。*/
+.panel{position:absolute;z-index:8;top:0;right:0;bottom:0;width:min(300px,82vw);background:#191d24;border-left:1px solid #303744;box-shadow:-18px 0 50px #0007;display:none;overflow:auto;padding:14px 14px 24px}.panel.open{display:block}.panel-head{display:flex;align-items:center;justify-content:flex-start;margin-bottom:14px}.panel-title{font-size:13px;font-weight:600;letter-spacing:.2px}.section{padding:14px 0;border-top:1px solid #2b313b}.section h3{font-size:11px;color:#8d98a9;font-weight:600;letter-spacing:1px;margin:0 0 13px}.setting{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:38px;font-size:12px;color:#c3cad5}.setting input[type=range]{width:112px;accent-color:#91a8ee}.setting select,.setting input[type=number]{background:#252b35;border:1px solid #343d4b;color:#dbe1eb;border-radius:6px;padding:6px 8px;font-size:12px;max-width:145px}.setting input[type=checkbox]{accent-color:#91a8ee;width:16px;height:16px}
+.switch{appearance:none;width:31px;height:18px;background:#39414e;border-radius:20px;position:relative;transition:.15s}.switch:checked{background:#7189c8}.switch:before{content:"";position:absolute;width:12px;height:12px;left:3px;top:3px;background:#e8edf5;border-radius:50%;transition:.15s}.switch:checked:before{left:16px}
+.preview{position:absolute;inset:0;background:#fff;display:none;z-index:4}.preview.open{display:block;z-index:12}.preview iframe{width:100%;height:100%;border:0;background:white}
+/* iPad 侧滑实时预览：独立于顶部原有预览按钮 */
+.preview.gesture-preview{display:block;left:auto;right:0;width:var(--gesture-preview-width,0%);max-width:45%;min-width:0;border:0;box-shadow:none;z-index:7;touch-action:pan-y;will-change:width}
+.preview.gesture-preview iframe{display:block;pointer-events:auto}
+.preview-resize-grip{position:absolute;left:-22px;top:0;bottom:0;width:44px;z-index:9;touch-action:none;background:transparent;cursor:ew-resize}
+.preview-resize-grip:after{content:"";position:absolute;left:21px;top:50%;transform:translateY(-50%);height:54px;width:2px;border-radius:2px;background:rgba(90,105,125,.42)}
+.toast{position:absolute;bottom:44px;left:50%;transform:translate(-50%,10px);background:#303946;color:#edf1f7;border:1px solid #465366;padding:8px 13px;border-radius:8px;font-size:12px;opacity:0;pointer-events:none;transition:.18s;z-index:20}.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:700px){.topbar{padding:0 7px;gap:3px}.tab{padding:0 11px;gap:7px;font-size:12px}.actions{gap:0}.icon-btn{width:32px;height:34px}.separator{margin:0 3px}}
+@media(max-width:390px){.tab{padding:0 8px}.icon-btn{width:29px}.separator{margin:0 2px}}
+@media(max-width:560px){.status{padding:0 8px}.status-left,.status-right{gap:8px}}
+@media(orientation:landscape) and (max-height:500px){.topbar{height:48px;min-height:48px}.tab{height:33px}.CodeMirror-lines{padding-top:7px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="topbar">
+  <nav class="tabs" aria-label="代码语言">
+    <button class="tab active" data-tab="html"><i class="swatch html-dot"></i>HTML</button>
+    <button class="tab" data-tab="css"><i class="swatch css-dot"></i>CSS</button>
+    <button class="tab" data-tab="js"><i class="swatch js-dot"></i>JS</button>
+    <button class="tab" data-tab="svg"><i class="swatch svg-dot"></i>SVG</button>
+  </nav>
+  <div class="actions">
+    <button class="control icon-btn" id="undo" aria-label="撤销" title="撤销"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h9a7 7 0 0 1 0 14h-1"/></svg></button>
+    <button class="control icon-btn" id="redo" aria-label="重做" title="重做"><svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9h-9a7 7 0 0 0 0 14h1"/></svg></button>
+    <span class="separator"></span>
+    <button class="icon-btn" id="copy" aria-label="复制" title="复制"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="11" height="12" rx="2"/><path d="M15 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h2"/></svg></button>
+    <button class="icon-btn" id="paste" aria-label="粘贴" title="粘贴"><svg viewBox="0 0 24 24"><path d="M8 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-2"/><rect x="9" y="3" width="11" height="14" rx="2"/><path d="M12 7h5M12 11h5"/></svg></button>
+    <span class="separator"></span>
+    <button class="icon-btn" id="settings" aria-label="设置" title="设置"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+    <button class="control icon-btn" id="previewButton" aria-label="预览" title="预览"><svg viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="16" rx="2"/><path d="m9 9 6 3-6 3z"/></svg></button>
+  </div>
+</header>
+<main class="workspace" id="workspace">
+  <div class="editor-wrap active" data-editor="html"><textarea id="htmlEditor"><!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>新建页面</title>
+</head>
+<body>
+  <main>
+    <h1>Hello, world.</h1>
+    <p>从这里开始编写你的页面。</p>
+  </main>
+</body>
+</html></textarea></div>
+  <div class="editor-wrap" data-editor="css"><textarea id="cssEditor">/* 页面样式 */
+:root {
+  color-scheme: light;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  line-height: 1.6;
+}
+
+main {
+  max-width: 760px;
+  margin: 12vh auto;
+  padding: 24px;
+}
+</textarea></div>
+  <div class="editor-wrap" data-editor="js"><textarea id="jsEditor">// 页面交互
+document.querySelector('h1')?.addEventListener('click', () => {
+  console.log('Hello!');
+});
+</textarea></div>
+  <div class="editor-wrap" data-editor="svg"><textarea id="svgEditor"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 180" role="img" aria-label="示例图形">
+  <rect width="300" height="180" rx="16" fill="#eef3ff"/>
+  <circle cx="150" cy="90" r="48" fill="#80aaff"/>
+  <path d="M130 90l14 14 28-32" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+</textarea></div>
+  <aside class="panel" id="panel">
+    <div class="panel-head"><span class="panel-title">编辑器设置</span></div>
+    <section class="section"><h3>编辑体验</h3>
+      <label class="setting">自动换行 <input class="switch" type="checkbox" id="wrap" checked></label>
+      <label class="setting">当前行高亮 <input class="switch" type="checkbox" id="activeLine" checked></label>
+      <label class="setting">行号 <input class="switch" type="checkbox" id="lineNumbers" checked></label>
+      <label class="setting">括号匹配 <input class="switch" type="checkbox" id="brackets" checked></label>
+      <label class="setting">代码折叠 <input class="switch" type="checkbox" id="fold" checked></label>
+      <label class="setting">缩进辅助线 <input class="switch" type="checkbox" id="indentGuides"></label>
+      <label class="setting">字体大小 <input type="range" id="fontSize" min="11" max="22" value="14"></label>
+      <label class="setting">行高 <select id="lineHeight"><option value="1.45">紧凑</option><option value="1.65" selected>标准</option><option value="1.85">宽松</option><option value="2">舒适</option></select></label>
+      <label class="setting">缩进空格 <select id="indent"><option value="2" selected>2 个空格</option><option value="4">4 个空格</option><option value="tab">Tab</option></select></label>
+      <label class="setting">制表符宽度 <select id="tabSize"><option>2</option><option selected>4</option><option>8</option></select></label>
+    </section>
+    <section class="section"><h3>辅助功能</h3>
+      <label class="setting">括号自动闭合 <input class="switch" type="checkbox" id="closeBrackets" checked></label>
+      <label class="setting">标签自动闭合 <input class="switch" type="checkbox" id="closeTags" checked></label>
+    </section>
+  </aside>
+  <section class="preview" id="preview"><iframe id="previewFrame" sandbox="allow-scripts allow-forms allow-modals"></iframe></section>
+  <section class="preview gesture-preview" id="gesturePreview" aria-label="侧滑实时预览" aria-hidden="true">
+    <div class="preview-resize-grip" id="previewResizeGrip" aria-label="拖动调整预览宽度"></div>
+    <iframe id="gesturePreviewFrame" sandbox="allow-scripts allow-forms allow-modals"></iframe>
+  </section>
+  <div class="toast" id="toast"></div>
+</main>
+<footer class="status"><div class="status-left"><span><i class="live"></i>就绪</span><span id="language">HTML</span><span id="encoding">UTF-8</span></div><div class="status-right"><span id="cursor">行 1，列 1</span><span id="selection">空格: 2</span></div></footer>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/css/css.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/htmlmixed/htmlmixed.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/selection/active-line.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closetag.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/fold/foldcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/fold/foldgutter.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/fold/xml-fold.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/fold/brace-fold.min.js"></script>
+<script>
+(()=>{
+const $=id=>document.getElementById(id), modes={html:'htmlmixed',css:'css',js:'javascript',svg:'xml'};
+const editors={}, names=['html','css','js','svg'];let current='html',previewOpen=false,toastTimer;
+names.forEach(name=>{
+ const cm=CodeMirror.fromTextArea($(name+'Editor'),{mode:modes[name],lineNumbers:true,lineWrapping:true,styleActiveLine:true,matchBrackets:true,autoCloseBrackets:true,autoCloseTags:name==='html',foldGutter:true,gutters:['CodeMirror-linenumbers','CodeMirror-foldgutter'],indentUnit:2,tabSize:4,indentWithTabs:false,viewportMargin:30,undoDepth:300});
+ editors[name]=cm;cm.on('cursorActivity',updateStatus);cm.on('change',()=>{updateStatus();if(ipadOnly&&$('gesturePreview')&&$('gesturePreview').style.visibility==='visible'){renderPreview();$('gesturePreviewFrame').srcdoc=$('previewFrame').srcdoc;}});
+});
+function cm(){return editors[current]}
+function showToast(s){const t=$('toast');t.textContent=s;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),1500)}
+function updateStatus(){const c=cm().getCursor(),s=cm().somethingSelected();$('cursor').textContent=`行 ${c.line+1}，列 ${c.ch+1}`;$('selection').textContent=s?'已选择':'空格: '+cm().getOption('indentUnit')}
+function setTab(name){current=name;document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));document.querySelectorAll('.editor-wrap').forEach(w=>w.classList.toggle('active',w.dataset.editor===name));$('language').textContent=name.toUpperCase();cm().refresh();updateStatus()}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.tab)));
+$('undo').onclick=()=>cm().undo();$('redo').onclick=()=>cm().redo();
+$('copy').onclick=async()=>{const text=cm().getSelection()||cm().getValue();try{await navigator.clipboard.writeText(text);showToast(cm().somethingSelected()?'已复制选中内容':'已复制当前代码')}catch(e){cm().execCommand('copy');showToast('请允许剪贴板访问')}};
+$('paste').onclick=async()=>{try{const t=await navigator.clipboard.readText();cm().replaceSelection(t,'end');showToast('已粘贴')}catch(e){showToast('请使用系统粘贴菜单或键盘粘贴')}};
+$('settings').onclick=()=>$('panel').classList.toggle('open');
+const optionMap={wrap:'lineWrapping',activeLine:'styleActiveLine',lineNumbers:'lineNumbers',brackets:'matchBrackets',fold:'foldGutter',closeBrackets:'autoCloseBrackets'};
+Object.entries(optionMap).forEach(([id,opt])=>$(id).addEventListener('change',e=>{editors[current].setOption(opt,e.target.checked);if(id==='fold')editors[current].setOption('gutters',e.target.checked?['CodeMirror-linenumbers','CodeMirror-foldgutter']:['CodeMirror-linenumbers'])}));
+['closeBrackets','closeTags'].forEach(id=>$(id).addEventListener('change',e=>{editors[current].setOption(id==='closeTags'?'autoCloseTags':'autoCloseBrackets',e.target.checked)}));
+$('fontSize').oninput=e=>document.documentElement.style.setProperty('--font',e.target.value+'px');
+$('lineHeight').onchange=e=>document.documentElement.style.setProperty('--lh',e.target.value);
+$('indent').onchange=e=>names.forEach(n=>{editors[n].setOption('indentUnit',e.target.value==='tab'?4:Number(e.target.value));editors[n].setOption('indentWithTabs',e.target.value==='tab')});
+$('tabSize').onchange=e=>names.forEach(n=>editors[n].setOption('tabSize',Number(e.target.value)));
+function renderPreview(){let h=editors.html.getValue(),c=editors.css.getValue(),j=editors.js.getValue(),svg=editors.svg.getValue();if(!/<html[\s>]/i.test(h)){h='<!doctype html><html><head><meta charset="utf-8"></head><body>'+h+'</body></html>'}h=h.replace(/<\/head>/i,`<style>${c.replace(/<\/style/gi,'<\\/style')}</style></head>`);if(!/<\/body>/i.test(h))h+='</body>';h=h.replace(/<\/body>/i,`${svg}<script>${j.replace(/<\/script/gi,'<\\/script')}<\/script></body>`);$('previewFrame').srcdoc=h}
+$('previewButton').onclick=()=>{previewOpen=!previewOpen;$('preview').classList.toggle('open',previewOpen);if(previewOpen)renderPreview()};
+
+// iPad 专用手势预览。顶部原有 previewButton 逻辑保持不变。
+const ipadOnly=/iPad/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+if(ipadOnly){
+ const workspace=$('workspace'), sidePreview=$('gesturePreview'), sideFrame=$('gesturePreviewFrame'), grip=$('previewResizeGrip');
+ let sideWidth=0, gesture=null, resize=null, raf=0;
+ const maxWidth=()=>workspace.clientWidth*.45;
+ const setSideWidth=value=>{
+   sideWidth=Math.max(0,Math.min(maxWidth(),value));
+   sidePreview.style.setProperty('--gesture-preview-width',(workspace.clientWidth?sideWidth/workspace.clientWidth*100:0)+'%');
+   sidePreview.setAttribute('aria-hidden',sideWidth<=0?'true':'false');
+   sidePreview.style.visibility=sideWidth<=0?'hidden':'visible';
+ };
+ const syncSidePreview=()=>{renderPreview();sideFrame.srcdoc=$('previewFrame').srcdoc;};
+ //【AI修改】侧滑实时预览关闭阈值改为预览最大宽度的 4%；收缩到该宽度即自动彻底关闭。
+  const closeThreshold=()=>maxWidth()*.04;
+ const scheduleWidth=(value,closeAtThreshold=false)=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{if(closeAtThreshold&&value<=closeThreshold())setSideWidth(0);else setSideWidth(value);});};
+ const beginResize=e=>{
+   if(e.pointerType!=='touch'&&e.pointerType!=='pen'&&e.pointerType!=='mouse')return;
+   e.preventDefault();resize={x:e.clientX,width:sideWidth,pointerId:e.pointerId};
+   grip.setPointerCapture?.(e.pointerId);if(sideWidth===0)syncSidePreview();
+ };
+ grip.addEventListener('pointerdown',beginResize);
+ grip.addEventListener('pointermove',e=>{if(!resize||e.pointerId!==resize.pointerId)return;e.preventDefault();const next=resize.width+(resize.x-e.clientX);scheduleWidth(next,e.clientX>resize.x);});
+ const finishResize=e=>{if(resize&&(!e||e.pointerId===resize.pointerId))resize=null;};
+ grip.addEventListener('pointerup',finishResize);grip.addEventListener('pointercancel',finishResize);
+ // 原生触摸事件在捕获阶段跟踪，避免编辑器子元素影响边缘滑动。
+ workspace.addEventListener('touchstart',e=>{
+   if(e.touches.length!==1||resize)return;
+   const t=e.changedTouches[0],r=workspace.getBoundingClientRect(),x=t.clientX,y=t.clientY;
+   if(sideWidth>0&&x>=r.right-sideWidth-12)gesture={mode:'close',id:t.identifier,startX:x,startY:y,startWidth:sideWidth,claimed:false};
+   else if(x>=r.right-112&&y>=r.top&&y<=r.bottom)gesture={mode:'open',id:t.identifier,startX:x,startY:y,startWidth:sideWidth,claimed:false};
+ },{capture:true,passive:true});
+ //【AI修复】同一次触摸中允许打开手势反向收缩；反向时启用 4% 关闭阈值，无需松手后二次滑动。
+ workspace.addEventListener('touchmove',e=>{
+   if(!gesture)return;
+   const t=Array.from(e.touches).find(v=>v.identifier===gesture.id);if(!t)return;
+   const dx=gesture.startX-t.clientX,dy=t.clientY-gesture.startY;
+   if(!gesture.claimed){
+     if(Math.abs(dx)<7||Math.abs(dx)<Math.abs(dy)*1.15)return;
+     if(gesture.mode==='open'&&dx<=0)return; // 首次动作仍须向左打开；一旦打开后，下面允许同一手势反向收缩。
+     if(gesture.mode==='close'&&dx>=0)return;
+     gesture.lastWidth=gesture.startWidth; // 记录本次手势上一次计算的宽度，避免动画帧延迟漏掉反向动作。
+     gesture.claimed=true;if(gesture.mode==='open'&&sideWidth===0)syncSidePreview();
+   }
+   if(gesture.claimed){
+     e.preventDefault();
+     const nextWidth=gesture.startWidth+dx;
+     //【AI修复】按连续触摸的前后宽度判断是否正在收缩，不受浏览器动画帧更新时机影响。
+     const shrinking=nextWidth<gesture.lastWidth;
+     gesture.lastWidth=nextWidth;
+     if(gesture.mode==='open')scheduleWidth(nextWidth,shrinking);
+     else scheduleWidth(nextWidth,true);
+   }
+ },{capture:true,passive:false});
+ const finishGesture=()=>{if(gesture&&(gesture.mode==='close'||gesture.mode==='open')&&(gesture.lastWidth??sideWidth)<=closeThreshold())setSideWidth(0);gesture=null;};
+ workspace.addEventListener('touchend',finishGesture,{capture:true,passive:true});
+ workspace.addEventListener('touchcancel',finishGesture,{capture:true,passive:true});
+ window.addEventListener('resize',()=>{if(sideWidth>maxWidth())setSideWidth(maxWidth());});
+ setSideWidth(0);
+}
+updateStatus();
+})();
+</script>
+</body></html>
