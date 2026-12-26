@@ -1,0 +1,912 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>代码编辑器</title>
+
+<style>
+:root{
+ --bg:#0b0e13;
+ --line:#263140;
+}
+
+*{
+ box-sizing:border-box;
+}
+
+html,body{
+ width:100%;
+ height:100%;
+ margin:0;
+ background:var(--bg);
+ color:#d8e0eb;
+ font-family:-apple-system,"SF Pro Display",sans-serif;
+ overscroll-behavior:none;
+}
+
+body{
+ overflow:hidden;
+}
+
+.app{
+ height:100dvh;
+ display:flex;
+ flex-direction:column;
+ padding-top:env(safe-area-inset-top);
+ padding-bottom:env(safe-area-inset-bottom);
+}
+
+/* 顶部 */
+
+.topbar{
+ height:58px;
+ min-height:58px;
+ display:flex;
+ align-items:center;
+ padding:0 14px;
+ border-bottom:1px solid var(--line);
+ background:rgba(13,17,24,.94);
+ gap:10px;
+ z-index:5;
+}
+
+.tabs{
+ display:flex;
+ align-items:stretch;
+ gap:4px;
+ min-width:0;
+ flex:1;
+ height:100%;
+}
+
+.tab{
+ position:relative;
+ height:100%;
+ border:0;
+ background:transparent;
+ color:#8996a8;
+ padding:0 16px;
+ display:flex;
+ align-items:center;
+ gap:9px;
+ font-size:13px;
+ white-space:nowrap;
+ touch-action:manipulation;
+}
+
+.tab:after{
+ content:"";
+ position:absolute;
+ bottom:0;
+ left:13px;
+ right:13px;
+ height:2px;
+ background:transparent;
+}
+
+.tab.active{
+ color:#e4ebf5;
+}
+
+.tab.active:after{
+ background:#80aaff;
+}
+
+.swatch{
+ width:7px;
+ height:7px;
+ border-radius:2px;
+ display:inline-block;
+ flex:0 0 7px;
+}
+
+.html-dot{background:#e8a16b}
+.css-dot{background:#78b8f2}
+.js-dot{background:#d9c36f}
+.svg-dot{background:#b69af2}
+
+.actions{
+ display:flex;
+ align-items:center;
+ gap:2px;
+ margin-left:auto;
+}
+
+.icon-btn{
+ width:36px;
+ height:36px;
+ display:grid;
+ place-items:center;
+ border:0;
+ background:transparent;
+ color:#9ba8ba;
+ border-radius:8px;
+ padding:0;
+ touch-action:manipulation;
+}
+
+.icon-btn:active,
+.tab:active{
+ background:#2a3749;
+}
+
+.icon-btn svg{
+ width:18px;
+ height:18px;
+ fill:none;
+ stroke:currentColor;
+ stroke-width:1.55;
+ stroke-linecap:round;
+ stroke-linejoin:round;
+}
+
+.separator{
+ height:20px;
+ width:1px;
+ background:#263140;
+ margin:0 7px;
+}
+
+/* 工作区 */
+
+.workspace{
+ position:relative;
+ flex:1;
+ min-height:0;
+ overflow:hidden;
+ background:var(--bg);
+}
+
+.editor-wrap{
+ position:absolute;
+ inset:0;
+ display:none;
+ background:var(--bg);
+}
+
+.editor-wrap.active{
+ display:block;
+}
+
+/* 设置面板 */
+
+.panel{
+ position:absolute;
+ z-index:8;
+ top:0;
+ right:0;
+ bottom:0;
+ width:min(300px,82vw);
+ background:#191d24;
+ border-left:1px solid #303744;
+ box-shadow:-18px 0 50px #0007;
+ display:none;
+ overflow:auto;
+ padding:14px;
+}
+
+.panel.open{
+ display:block;
+}
+
+.panel-head{
+ display:flex;
+ align-items:center;
+ margin-bottom:14px;
+}
+
+.panel-title{
+ font-size:13px;
+ font-weight:600;
+}
+
+/* 普通预览 */
+
+.preview{
+ position:absolute;
+ inset:0;
+ display:none;
+ background:#fff;
+ z-index:12;
+}
+
+.preview.open{
+ display:block;
+}
+
+.preview iframe{
+ display:block;
+ width:100%;
+ height:100%;
+ border:0;
+ background:#fff;
+}
+
+/* iPad / 触摸设备侧滑预览 */
+
+.workspace.has-gesture-preview .editor-wrap{
+ right:var(--gesture-preview-width,0%);
+}
+
+.preview.gesture-preview{
+ display:block;
+ position:absolute;
+ inset:0 0 0 auto;
+ width:var(--gesture-preview-width,0%);
+ max-width:45%;
+ min-width:0;
+ background:#fff;
+ border:0;
+ box-shadow:none;
+ z-index:7;
+ visibility:hidden;
+ overflow:visible;
+ touch-action:pan-y;
+}
+
+.preview.gesture-preview iframe{
+ display:block;
+ width:100%;
+ height:100%;
+ border:0;
+ pointer-events:auto;
+}
+
+.preview-resize-grip{
+ position:absolute;
+ left:-22px;
+ top:0;
+ bottom:0;
+ width:44px;
+ z-index:9;
+ touch-action:none;
+ background:transparent;
+ cursor:ew-resize;
+}
+
+.preview-resize-grip:after{
+ content:"";
+ position:absolute;
+ left:21px;
+ top:50%;
+ transform:translateY(-50%);
+ height:54px;
+ width:2px;
+ border-radius:2px;
+ background:rgba(90,105,125,.55);
+}
+
+/* 状态栏 */
+
+.status{
+ height:29px;
+ min-height:29px;
+ background:#15181e;
+ border-top:1px solid var(--line);
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ padding:0 13px;
+ color:#778292;
+ font-size:11px;
+ letter-spacing:.15px;
+}
+
+.status-left,
+.status-right{
+ display:flex;
+ align-items:center;
+ gap:13px;
+}
+
+.live{
+ width:6px;
+ height:6px;
+ border-radius:50%;
+ background:#79b99a;
+ display:inline-block;
+ margin-right:5px;
+}
+
+@media(max-width:700px){
+
+ .topbar{
+  padding:0 7px;
+  gap:3px;
+ }
+
+ .tab{
+  padding:0 11px;
+  gap:7px;
+  font-size:12px;
+ }
+
+ .actions{
+  gap:0;
+ }
+
+ .icon-btn{
+  width:32px;
+  height:34px;
+ }
+
+ .separator{
+  margin:0 3px;
+ }
+
+}
+
+@media(max-width:390px){
+
+ .tab{
+  padding:0 8px;
+ }
+
+ .icon-btn{
+  width:29px;
+ }
+
+ .separator{
+  margin:0 2px;
+ }
+
+}
+
+@media(max-width:560px){
+
+ .status{
+  padding:0 8px;
+ }
+
+ .status-left,
+ .status-right{
+  gap:8px;
+ }
+
+}
+
+@media(orientation:landscape) and (max-height:500px){
+
+ .topbar{
+  height:48px;
+  min-height:48px;
+ }
+
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<header class="topbar">
+
+ <nav class="tabs" aria-label="代码语言">
+
+  <button class="tab active" data-tab="html">
+   <i class="swatch html-dot"></i>HTML
+  </button>
+
+  <button class="tab" data-tab="css">
+   <i class="swatch css-dot"></i>CSS
+  </button>
+
+  <button class="tab" data-tab="js">
+   <i class="swatch js-dot"></i>JS
+  </button>
+
+  <button class="tab" data-tab="svg">
+   <i class="swatch svg-dot"></i>SVG
+  </button>
+
+ </nav>
+
+ <div class="actions">
+
+  <button class="icon-btn" aria-label="撤销" title="撤销">
+   <svg viewBox="0 0 24 24">
+    <path d="M9 14 4 9l5-5"/>
+    <path d="M4 9h9a7 7 0 0 1 0 14h-1"/>
+   </svg>
+  </button>
+
+  <button class="icon-btn" aria-label="重做" title="重做">
+   <svg viewBox="0 0 24 24">
+    <path d="m15 14 5-5-5-5"/>
+    <path d="M20 9h-9a7 7 0 0 0 0 14h1"/>
+   </svg>
+  </button>
+
+  <span class="separator"></span>
+
+  <button class="icon-btn" aria-label="复制" title="复制">
+   <svg viewBox="0 0 24 24">
+    <rect x="8" y="8" width="11" height="12" rx="2"/>
+    <path d="M15 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h2"/>
+   </svg>
+  </button>
+
+  <button class="icon-btn" aria-label="粘贴" title="粘贴">
+   <svg viewBox="0 0 24 24">
+    <path d="M8 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-2"/>
+    <rect x="9" y="3" width="11" height="14" rx="2"/>
+    <path d="M12 7h5M12 11h5"/>
+   </svg>
+  </button>
+
+  <span class="separator"></span>
+
+  <button class="icon-btn" id="settings" aria-label="设置" title="设置">
+   <svg viewBox="0 0 24 24">
+    <path d="M4 6h16M4 12h16M4 18h16"/>
+   </svg>
+  </button>
+
+  <button class="icon-btn" id="previewButton" aria-label="预览" title="预览">
+   <svg viewBox="0 0 24 24">
+    <rect x="2.5" y="4" width="19" height="16" rx="2"/>
+    <path d="m9 9 6 3-6 3z"/>
+   </svg>
+  </button>
+
+ </div>
+
+</header>
+
+<main class="workspace" id="workspace">
+
+ <!-- 四个空白标签界面 -->
+
+ <div class="editor-wrap active"></div>
+ <div class="editor-wrap"></div>
+ <div class="editor-wrap"></div>
+ <div class="editor-wrap"></div>
+
+ <!-- 空设置面板 -->
+
+ <aside class="panel" id="panel">
+
+  <div class="panel-head">
+   <span class="panel-title">编辑器设置</span>
+  </div>
+
+ </aside>
+
+ <!-- 普通预览 -->
+
+ <section class="preview" id="preview">
+
+  <iframe
+   id="previewFrame"
+   sandbox="allow-scripts allow-forms allow-modals">
+  </iframe>
+
+ </section>
+
+ <!-- 侧滑实时预览 -->
+
+ <section
+  class="preview gesture-preview"
+  id="gesturePreview"
+  aria-label="侧滑实时预览"
+  aria-hidden="true">
+
+  <div
+   class="preview-resize-grip"
+   id="previewResizeGrip"
+   aria-label="拖动调整预览宽度">
+  </div>
+
+  <iframe
+   id="gesturePreviewFrame"
+   sandbox="allow-scripts allow-forms allow-modals">
+  </iframe>
+
+ </section>
+
+</main>
+
+<footer class="status">
+
+ <div class="status-left">
+  <span><i class="live"></i>就绪</span>
+  <span id="language">HTML</span>
+  <span>UTF-8</span>
+ </div>
+
+ <div class="status-right">
+  <span>行 1，列 1</span>
+  <span>空格: 2</span>
+ </div>
+
+</footer>
+
+</div>
+
+<script>
+(()=>{
+'use strict';
+
+const $=id=>document.getElementById(id);
+
+/* =========================
+   标签切换
+========================= */
+
+document.querySelector('.tabs').addEventListener('click',e=>{
+
+ const tab=e.target.closest('.tab');
+
+ if(!tab)return;
+
+ document.querySelectorAll('.tab').forEach(item=>{
+
+  item.classList.toggle('active',item===tab);
+
+ });
+
+ $('language').textContent=tab.dataset.tab.toUpperCase();
+
+});
+
+/* =========================
+   设置面板
+========================= */
+
+$('settings').addEventListener('click',()=>{
+
+ $('panel').classList.toggle('open');
+
+});
+
+/* =========================
+   空白预览内容
+========================= */
+
+const blankPage=
+'<!DOCTYPE html>'+
+'<html><head>'+
+'<meta charset="UTF-8">'+
+'<meta name="viewport" content="width=device-width,initial-scale=1">'+
+'<style>'+
+'html,body{margin:0;width:100%;height:100%;background:#fff;}'+
+'</style>'+
+'</head><body></body></html>';
+
+function render(frame){
+
+ frame.srcdoc=blankPage;
+
+}
+
+/* =========================
+   普通预览
+========================= */
+
+$('previewButton').addEventListener('click',()=>{
+
+ const preview=$('preview');
+
+ const open=preview.classList.toggle('open');
+
+ if(open){
+
+  render($('previewFrame'));
+
+ }
+
+});
+
+/* =========================
+   实时侧滑预览
+========================= */
+
+const workspace=$('workspace');
+const sidePreview=$('gesturePreview');
+const grip=$('previewResizeGrip');
+
+let sideWidth=0;
+let gesture=null;
+let resize=null;
+let raf=0;
+
+const maxWidth=()=>workspace.clientWidth*.45;
+const closeThreshold=()=>maxWidth()*.04;
+
+/* 设置预览宽度 */
+
+function setSideWidth(value){
+
+ sideWidth=Math.max(
+  0,
+  Math.min(maxWidth(),value)
+ );
+
+ const percent=
+  workspace.clientWidth
+  ?sideWidth/workspace.clientWidth*100+'%'
+  :'0%';
+
+ sidePreview.style.setProperty(
+  '--gesture-preview-width',
+  percent
+ );
+
+ workspace.style.setProperty(
+  '--gesture-preview-width',
+  percent
+ );
+
+ workspace.classList.toggle(
+  'has-gesture-preview',
+  sideWidth>0
+ );
+
+ sidePreview.setAttribute(
+  'aria-hidden',
+  sideWidth===0?'true':'false'
+ );
+
+ sidePreview.style.visibility=
+  sideWidth===0?'hidden':'visible';
+
+}
+
+/* 初始化实时预览 */
+
+function openSidePreview(){
+
+ if(sideWidth===0){
+
+  render($('gesturePreviewFrame'));
+
+ }
+
+}
+
+/* 动画更新宽度 */
+
+function scheduleWidth(value,close=false){
+
+ cancelAnimationFrame(raf);
+
+ raf=requestAnimationFrame(()=>{
+
+  if(close&&value<=closeThreshold()){
+
+   setSideWidth(0);
+
+  }else{
+
+   setSideWidth(value);
+
+  }
+
+ });
+
+}
+
+/* =========================
+   拖动分界线
+========================= */
+
+grip.addEventListener('pointerdown',e=>{
+
+ if(e.pointerType==='mouse'&&e.button!==0)return;
+
+ e.preventDefault();
+
+ resize={
+  x:e.clientX,
+  width:sideWidth,
+  id:e.pointerId
+ };
+
+ grip.setPointerCapture?.(e.pointerId);
+
+ openSidePreview();
+
+});
+
+grip.addEventListener('pointermove',e=>{
+
+ if(!resize||resize.id!==e.pointerId)return;
+
+ e.preventDefault();
+
+ const next=
+  resize.width+resize.x-e.clientX;
+
+ scheduleWidth(
+  next,
+  next<resize.width
+ );
+
+});
+
+function finishResize(e){
+
+ if(!resize)return;
+
+ if(e&&e.pointerId!==resize.id)return;
+
+ resize=null;
+
+}
+
+grip.addEventListener('pointerup',finishResize);
+grip.addEventListener('pointercancel',finishResize);
+
+/* =========================
+   右侧边缘滑动打开和关闭
+========================= */
+
+workspace.addEventListener('touchstart',e=>{
+
+ if(e.touches.length!==1||resize)return;
+
+ const touch=e.changedTouches[0];
+
+ const rect=workspace.getBoundingClientRect();
+
+ const x=touch.clientX;
+ const y=touch.clientY;
+
+ /* 已打开：从预览区域向右滑关闭 */
+
+ if(
+  sideWidth>0&&
+  x>=rect.right-sideWidth-12
+ ){
+
+  gesture={
+   mode:'close',
+   id:touch.identifier,
+   startX:x,
+   startY:y,
+   startWidth:sideWidth,
+   lastWidth:sideWidth,
+   claimed:false
+  };
+
+ }
+
+ /* 未打开：从右侧边缘向左滑打开 */
+
+ else if(
+  x>=rect.right-112&&
+  y>=rect.top&&
+  y<=rect.bottom
+ ){
+
+  gesture={
+   mode:'open',
+   id:touch.identifier,
+   startX:x,
+   startY:y,
+   startWidth:sideWidth,
+   lastWidth:sideWidth,
+   claimed:false
+  };
+
+ }
+
+},{capture:true,passive:true});
+
+/* 滑动过程 */
+
+workspace.addEventListener('touchmove',e=>{
+
+ if(!gesture)return;
+
+ const touch=Array.from(e.touches).find(
+  item=>item.identifier===gesture.id
+ );
+
+ if(!touch)return;
+
+ const dx=gesture.startX-touch.clientX;
+ const dy=touch.clientY-gesture.startY;
+
+ /* 判断是否为水平滑动 */
+
+ if(!gesture.claimed){
+
+  if(Math.abs(dx)<5)return;
+
+  if(Math.abs(dx)<Math.abs(dy)*1.05)return;
+
+  if(gesture.mode==='open'&&dx<=0)return;
+
+  if(gesture.mode==='close'&&dx>=0)return;
+
+  gesture.claimed=true;
+
+  e.preventDefault();
+
+  if(gesture.mode==='open'){
+
+   openSidePreview();
+
+  }
+
+ }
+
+ /* 更新预览宽度 */
+
+ if(gesture.claimed){
+
+  e.preventDefault();
+
+  const nextWidth=
+   gesture.startWidth+dx;
+
+  const shrinking=
+   nextWidth<gesture.lastWidth;
+
+  gesture.lastWidth=nextWidth;
+
+  scheduleWidth(
+   nextWidth,
+   gesture.mode==='close'||shrinking
+  );
+
+ }
+
+},{capture:true,passive:false});
+
+/* 结束滑动 */
+
+function finishGesture(){
+
+ if(!gesture)return;
+
+ if(gesture.lastWidth<=closeThreshold()){
+
+  setSideWidth(0);
+
+ }
+
+ gesture=null;
+
+}
+
+workspace.addEventListener(
+ 'touchend',
+ finishGesture,
+ {capture:true,passive:true}
+);
+
+workspace.addEventListener(
+ 'touchcancel',
+ finishGesture,
+ {capture:true,passive:true}
+);
+
+/* =========================
+   屏幕尺寸变化
+========================= */
+
+window.addEventListener('resize',()=>{
+
+ if(sideWidth>maxWidth()){
+
+  setSideWidth(maxWidth());
+
+ }
+
+});
+
+/* 初始化 */
+
+setSideWidth(0);
+
+})();
+</script>
+
+</body>
+</html>
